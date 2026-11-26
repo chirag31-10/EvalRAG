@@ -70,9 +70,3 @@ The 0.25 weight was fixed before validation. It lost **10.0 percentage points of
 1. **Documents.** Drop in a short Markdown file and watch it reach `READY`. Submit the same content again and show that the document ID is reused.
 2. **Ask.** With the OWASP corpus indexed, ask “What should X-Content-Type-Options be set to to prevent browser MIME sniffing?” Click the citation marker and inspect the source quote. Then ask “Who won the 2018 FIFA World Cup?” and show the refusal. If Gemini is unavailable, use a saved generation-scored report to show a saved answer, its judge verdict, and the refusal outcome.
 3. **Overview.** Open a saved OWASP comparison at topK 5. Switch between Development and Held out under **Results by category**, then inspect an individual query. Use the tables above to explain why the candidate weight stayed experimental.
-
-## Interview talking points
-
-- **Why one database?** PostgreSQL supports both retrieval branches and keeps chunk replacement transactional. A separate search service can be evaluated when scale or ranking requirements justify the extra synchronization and operating cost.
-- **Why RRF?** Cosine similarity and full-text ranks have different score scales. RRF combines ranks directly. The held-out trace shows its trade-off: a chunk present in both branches can outrank stronger evidence favored by one branch.
-- **How did you measure quality?** Pin the corpus, label evidence by source and heading, keep tuning and validation separate, and inspect per-query ranks when an aggregate changes. The development improvement and held-out regression explain the decision to keep the current hybrid configuration.
