@@ -2,6 +2,12 @@
 
 EvalRAG is a hybrid retrieval and grounded question-answering engine with an automated evaluation harness. It compares vector search, PostgreSQL full-text search, and reciprocal rank fusion (RRF) against labeled evidence, then shows saved results and individual queries in a browser dashboard.
 
+## Live demo
+
+[Open EvalRAG](https://evalrag.onrender.com/login). The public overview shows the OWASP benchmark and its development and held-out results without signing in. The interactive dashboard, document uploads, and question answering require sign-in.
+
+![EvalRAG public overview with the sign-in form, a held-out dashboard preview, and OWASP benchmark results](docs/images/evalrag-overview.png)
+
 ## How it works
 
 - **Ingest.** Upload Markdown or plain text. The API hashes the content with SHA-256, reuses identical documents, and hands new work to an asynchronous Java 21 virtual thread. Heading-aware chunking preserves section paths and keeps fenced code blocks together where possible. The worker batches and paces embeddings, then commits replacement chunks and `READY` status atomically.
