@@ -1,5 +1,6 @@
 package com.evalrag.common.config;
 
+import com.evalrag.common.controller.DemoAccessController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -18,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(DemoSecurityTest.ProbeController.class)
+@WebMvcTest({DemoAccessController.class, DemoSecurityTest.ProbeController.class})
 @Import(DemoSecurityConfig.class)
 @ActiveProfiles("demo")
 @TestPropertySource(properties = "evalrag.demo.password=test-only-not-a-real-password")
@@ -35,10 +36,19 @@ class DemoSecurityTest {
     }
 
     @Test
-    void generatedLoginPageIncludesACsrfToken() throws Exception {
+    void publicOverviewIncludesTheBenchmarkAndACsrfToken() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("name=\"_csrf\"")));
+                .andExpect(content().string(containsString("name=\"_csrf\"")))
+                .andExpect(content().string(containsString("OWASP retrieval benchmark")))
+                .andExpect(content().string(containsString("/overview/dashboard-preview.jpg")));
+    }
+
+    @Test
+    void onlyOverviewAssetsArePublic() throws Exception {
+        mvc.perform(get("/overview/sign-in.css")).andExpect(status().isOk());
+        mvc.perform(get("/overview/dashboard-preview.jpg")).andExpect(status().isOk());
+        mvc.perform(get("/dashboard.js")).andExpect(status().isFound());
     }
 
     @Test

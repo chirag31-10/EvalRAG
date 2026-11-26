@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12162b">
+  <meta name="description" content="EvalRAG compares three retrieval strategies on a pinned OWASP benchmark and answers questions with source citations.">
+  <title>EvalRAG | Hybrid retrieval and evaluation</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <link rel="stylesheet" href="/overview/sign-in.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/login"><img src="/brand.png" alt="" width="38" height="38">EvalRAG</a>
+    <nav aria-label="Overview">
+      <a href="#benchmark">Benchmark</a>
+      <a class="header-action" href="#sign-in">Sign in <span aria-hidden="true">&rarr;</span></a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="introduction">
+      <h1>Hybrid search<br><span>and retrieval evaluation</span></h1>
+      <p class="lede">EvalRAG turns Markdown into a searchable corpus, answers questions with source citations, and compares vector, lexical, and hybrid retrieval on the same benchmark.</p>
+      <form class="sign-in" id="sign-in" action="/login" method="post" aria-labelledby="sign-in-title">
+        <h2 id="sign-in-title">Open live demo</h2>
+        <p class="form-note">Sign in to upload documents, ask questions, and explore saved reports.</p>
+        <p class="feedback error" role="alert" {{HIDE_ERROR}}>The username or password was incorrect.</p>
+        <input type="hidden" name="{{CSRF_PARAMETER}}" value="{{CSRF_TOKEN}}">
+        <div class="fields">
+          <label>Username
+            <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </label>
+          <label>Password
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+        </div>
+        <button type="submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+      </form>
+    </div>
+
+    <section class="benchmark" id="benchmark" aria-labelledby="benchmark-title">
+      <h2 id="benchmark-title">OWASP retrieval benchmark</h2>
+      <dl class="corpus">
+        <div><dt>OWASP documents</dt><dd>38</dd></div>
+        <div><dt>Indexed chunks</dt><dd>1,313</dd></div>
+        <div><dt>Labeled queries</dt><dd>72</dd></div>
+      </dl>
+
+      <figure class="preview">
+        <img src="/overview/dashboard-preview.jpg" alt="EvalRAG dashboard showing held-out Recall@5 and MRR by query category for lexical, vector, and hybrid search." width="1350" height="838" fetchpriority="high">
+        <figcaption>Saved held-out report <a href="/overview/dashboard-preview.jpg">View screenshot <span aria-hidden="true">&nearr;</span></a></figcaption>
+      </figure>
+
+      <table class="results">
+        <caption>Hybrid RRF results at topK 5</caption>
+        <thead><tr><th scope="col">Split</th><th scope="col">Recall@5</th><th scope="col"><abbr title="Mean reciprocal rank">MRR</abbr></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Development <small>Re-scored</small></th><td>90.43%</td><td>0.7621</td></tr>
+          <tr><th scope="row">Held out</th><td>96.67%</td><td>0.7633</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
