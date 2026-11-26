@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        ChangeSet 004-1: Change content_hash column type from CHAR(64) to VARCHAR(64).
+
+        Root cause: Hibernate 6's schema validator maps its own CHAR type to
+        JDBC Types#VARCHAR internally. PostgreSQL stores CHAR(64) as bpchar
+        (Types#CHAR), creating a mismatch that fails ddl-auto:validate even
+        though both types hold exactly the same data.
+
+        Fix: Use VARCHAR(64) which Hibernate maps correctly to Types#VARCHAR,
+        matching what PostgreSQL reports for the column. For a fixed-length
+        SHA-256 hex digest (always 64 chars), VARCHAR(64) is semantically
+        identical to CHAR(64) — no data loss, no behavioral change.
+    -->
+    <changeSet id="004-1-content-hash-varchar" author="evalrag">
+        <sql>
+            ALTER TABLE documents
+                ALTER COLUMN content_hash TYPE VARCHAR(64)
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE documents
+                    ALTER COLUMN content_hash TYPE CHAR(64)
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

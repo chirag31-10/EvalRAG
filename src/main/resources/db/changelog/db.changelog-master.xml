@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        Master changelog — Liquibase reads this file and applies
+        each included file in order. Never reorder these includes
+        after the first migration has run in any environment.
+    -->
+
+    <include file="db/changelog/001-documents.xml"/>
+    <include file="db/changelog/002-chunks.xml"/>
+    <include file="db/changelog/003-eval.xml"/>
+    <include file="db/changelog/004-fixes.xml"/>
+    <include file="db/changelog/005-eval-comparison.xml"/>
+    <include file="db/changelog/006-generation-scoring.xml"/>
+    <include file="db/changelog/007-refusal-judge-null.xml"/>
+    <include file="db/changelog/008-owasp-evaluation.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101529">
+  <title>EvalRAG | Retrieval workspace</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><img src="/brand.png" alt="" width="38" height="38"><span>EvalRAG<small>Retrieval workspace</small></span></a>
+    <nav aria-label="Workspace">
+      <a href="#overview"><span class="nav-icon overview-icon" aria-hidden="true"></span>Overview</a>
+      <a href="#documents"><span class="nav-icon document-icon" aria-hidden="true"></span>Documents</a>
+      <a href="#ask"><span class="nav-icon ask-icon" aria-hidden="true"></span>Ask</a>
+    </nav>
+    <span id="connection" class="connection"><span></span> Connecting</span>
+  </aside>
+
+  <main class="shell" id="workspace" tabindex="-1">
+    <section id="overview" class="page" aria-labelledby="overview-title">
+      <div class="heading">
+        <div><h1 id="overview-title">Retrieval performance</h1><p>Compare strategies on saved evaluation runs and see which sources made the difference.</p></div>
+        <button id="refresh-reports" class="button secondary" type="button">↻ &nbsp; Refresh</button>
+      </div>
+      <details id="evaluate" class="evaluation panel" hidden>
+        <summary>Run an evaluation</summary>
+        <form id="evaluation-form">
+          <label>Dataset <select id="run-dataset"><option value="smoke">Backend smoke</option><option value="owasp-backend-v1">OWASP backend v1</option></select></label>
+          <label><input id="use-baseline" type="checkbox"> Compare against the selected run</label>
+          <label><input id="score-generation" type="checkbox"> Include sampled generation scoring</label>
+          <button class="button primary" type="submit">Run evaluation</button>
+          <p id="evaluation-status" class="status-line" role="status"></p>
+        </form>
+      </details>
+      <p id="report-status" class="status-line" role="status"></p>
+      <div id="report-content" hidden>
+        <div class="panel run-panel">
+          <div class="run-select"><label for="comparison">Saved comparison</label><select id="comparison"></select></div>
+          <div class="run-actions"><div id="comparison-meta" class="run-meta"></div>
+            <button type="button" class="button secondary small" id="copy-comparison">Copy comparison ID</button>
+          </div>
+        </div>
+        <div id="metrics" class="metric-grid"></div>
+        <div class="insight-grid">
+          <section class="panel insight" aria-labelledby="compare-title">
+            <div class="section-head"><div><h2 id="compare-title">Compare strategies</h2><p id="metric-explainer"></p></div>
+              <label class="filter">Metric<select id="chart-metric">
+                <option value="recall_at_k">Recall@K</option><option value="mrr">MRR</option>
+                <option value="p50_latency_ms">p50 latency</option><option value="p95_latency_ms">p95 latency</option>
+                <option value="llm_judge_score">Groundedness</option><option value="out_of_scope_refusal_rate">Out-of-scope refusal</option>
+                <option value="answerable_false_refusal_rate">False refusal</option>
+              </select></label>
+            </div>
+            <div id="comparison-chart" class="comparison-chart" aria-live="polite"></div>
+          </section>
+          <section class="panel insight evidence-insight" aria-labelledby="recovery-title">
+            <div><h2 id="recovery-title">Hybrid recoveries</h2><p class="muted">Queries where hybrid found relevant evidence that vector search missed.</p></div>
+            <div id="recovery-count" class="recovery-count"></div>
+            <button type="button" class="button secondary small" id="show-recoveries">Inspect recoveries</button>
+          </section>
+        </div>
+        <section id="category-panel" class="panel detail-panel category-panel" aria-labelledby="category-title" hidden>
+          <div class="section-head">
+            <div><h2 id="category-title">Results by category</h2><p>Development and held-out questions are scored separately. Out-of-scope rows report latency only.</p></div>
+            <label class="filter">Evaluation split<select id="evaluation-split">
+              <option value="development">Development · 54 queries</option><option value="held_out">Held out · 18 queries</option>
+            </select></label>
+          </div>
+          <div class="query-body" id="category-results"></div>
+        </section>
+        <section class="panel detail-panel" aria-labelledby="details-title">
+          <div class="section-head">
+            <div><h2 id="details-title">Query results</h2><p>Inspect evidence ranks, per-query recall, saved answers and judge verdicts.</p></div>
+            <div class="query-controls"><label class="filter">Search results<input id="query-search" type="search" placeholder="Search questions or sources"></label>
+            <label class="filter">Filter queries <select id="query-filter">
+              <option value="all">All queries</option><option value="recovered">Hybrid recoveries</option>
+              <option value="EXACT_MATCH">Exact match</option><option value="CONCEPTUAL">Conceptual</option>
+              <option value="MULTI_CONSTRAINT">Multi-constraint</option><option value="OUT_OF_SCOPE">Out of scope</option><option value="sampled">Generation sample</option>
+            </select></label></div>
+          </div>
+          <div id="query-count" class="query-count" role="status"></div>
+          <div id="queries"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="documents" class="page" aria-labelledby="document-title" hidden>
+      <div class="heading"><div><h1 id="document-title">Documents</h1><p>Add a Markdown or plain-text source to the search index.</p></div></div>
+      <div class="workspace-grid">
+        <form id="upload-form" class="panel form-panel">
+          <h2>Add a document</h2>
+          <div class="drop-zone" id="drop-zone">
+            <label for="source-file"><span class="drop-title">Choose or drop a file</span><span class="muted">Markdown or plain text, up to 100,000 characters</span></label>
+            <input id="source-file" type="file" accept=".md,.txt,text/markdown,text/plain">
+          </div>
+          <p id="file-status" class="status-line" role="status"></p>
+          <label for="document-name">Title</label>
+          <input id="document-name" maxlength="500" required placeholder="e.g. Payment webhook runbook">
+          <label for="document-text">Document text</label>
+          <textarea id="document-text" rows="10" maxlength="100000" required placeholder="Paste text here or choose a file above"></textarea>
+          <div class="form-footer"><button class="button primary" type="submit">Index document</button><span id="character-count" class="muted">0 / 100,000</span></div>
+        </form>
+        <section class="panel form-panel">
+          <h2>Ingestion status</h2>
+          <form id="status-form">
+            <label for="document-id">Document ID</label>
+            <input id="document-id" required placeholder="Paste a document UUID">
+            <button class="button secondary" type="submit">Check status</button>
+          </form>
+          <div id="ingestion-result" class="result" role="status">Upload a source or look up an existing document.</div>
+          <details class="guide"><summary>What happens after upload?</summary><p>EvalRAG queues the document, splits it into chunks, and creates embeddings. The source becomes searchable when its status is Ready. Uploading identical text reuses the existing document.</p></details>
+        </section>
+      </div>
+    </section>
+
+    <section id="ask" class="page" aria-labelledby="ask-title" hidden>
+      <div class="heading"><div><h1 id="ask-title">Ask the corpus</h1><p>Ask a question and inspect the source quotes behind the answer.</p></div></div>
+      <div class="workspace-grid">
+        <form id="ask-form" class="panel form-panel">
+          <h2>New question</h2>
+          <label for="question">Question</label>
+          <textarea id="question" rows="5" maxlength="1000" required placeholder="What would you like to know?"></textarea>
+          <div class="examples">
+            <button class="button secondary example" type="button" data-question="What does the POOL_BORROW_TIMEOUT alert mean?">Try a supported question</button>
+            <button class="button secondary example" type="button" data-question="What date did Apollo 11 land on the Moon?">Try an out-of-scope question</button>
+          </div>
+          <button class="button primary" type="submit">Get answer</button>
+        </form>
+        <section class="panel form-panel">
+          <h2>Answer</h2>
+          <div id="answer-result" class="result" role="status">Submit a question to see its answer and citations here.</div>
+          <details class="guide"><summary>How are answers grounded?</summary><p>EvalRAG retrieves relevant chunks and checks that each quote appears in its cited source. If the retrieved evidence is insufficient, the answer shows a refusal.</p></details>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

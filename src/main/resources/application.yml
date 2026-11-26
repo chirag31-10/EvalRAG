@@ -1,0 +1,113 @@
+spring:
+  profiles:
+    group:
+      demo: eval
+  application:
+    name: evalrag
+
+  # ── Virtual Threads (Project Loom) ─────────────────────────────────────────
+  # Enables virtual-thread executor for Tomcat and @Async tasks.
+  # Allows thousands of concurrent I/O-bound requests on 8 GB RAM
+  # without tuning a fixed thread pool.
+  threads:
+    virtual:
+      enabled: true
+
+  # ── DataSource (Neon PostgreSQL) ────────────────────────────────────────────
+  # All credentials are read from environment variables — never committed.
+  # Set these in your shell or a local .env file (see README).
+  #   NEON_DB_URL  → jdbc:postgresql://<host>/<db>?sslmode=require
+  #   NEON_DB_USER → your Neon user
+  #   NEON_DB_PASS → your Neon password
+  datasource:
+    url: ${NEON_DB_URL}
+    username: ${NEON_DB_USER}
+    password: ${NEON_DB_PASS}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Neon free tier auto-pauses after 5 min inactivity;
+      # keep pool small to avoid holding idle connections.
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+      idle-timeout: 600000
+      # Neon requires SSL; validate the connection is alive before use
+      connection-test-query: SELECT 1
+
+  # ── JPA / Hibernate ─────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      # Liquibase owns the schema — Hibernate must NOT auto-create/drop tables
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false          # never true in production
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        # Register pgvector custom types with Hibernate
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+  # ── Liquibase ───────────────────────────────────────────────────────────────
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+
+  # ── Spring AI — Google AI Studio via OpenAI Compatibility Layer ─────────────
+  # Google AI Studio exposes an OpenAI-compatible endpoint, so we use the
+  # spring-ai-starter-model-openai starter (BOM-managed) with a base-url override.
+  # This requires only a free-tier API key — no GCP account needed.
+  #
+  # API key: https://aistudio.google.com/app/apikey
+  # Compat docs: https://ai.google.dev/gemini-api/docs/openai
+  ai:
+    retry:
+      max-attempts: 3
+      backoff:
+        initial-interval: 500ms
+        multiplier: 2
+        max-interval: 2s
+    openai:
+      api-key: ${GOOGLE_AI_API_KEY}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${GEMINI_CHAT_MODEL:gemini-3.5-flash-lite}
+          temperature: 0.2
+          response-format:
+            type: JSON_OBJECT
+      embedding:
+        options:
+          model: gemini-embedding-001
+          dimensions: 768
+
+# ── Actuator ────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always     # exposes DB, diskSpace sub-indicators
+  info:
+    env:
+      enabled: true
+
+# ── Application info (surfaces in /actuator/info) ───────────────────────────
+info:
+  app:
+    name: EvalRAG
+    description: Hybrid RAG Engine with Automated Evaluation Harness
+    version: 0.1.0
+
+# ── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.evalrag: DEBUG
+    liquibase: INFO
+    org.hibernate.SQL: INFO

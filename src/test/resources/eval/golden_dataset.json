@@ -1,0 +1,1058 @@
+{
+  "version": "owasp-backend-v1-golden-v2",
+  "corpus": "owasp-backend-v1",
+  "corpus_revision": "05861f28ed88269db390afeb67486abc0adfc076",
+  "held_out_source_keys": [
+    "docker-security",
+    "kubernetes-security",
+    "infrastructure-as-code-security",
+    "ci-cd-security",
+    "secure-cloud-architecture",
+    "software-supply-chain-security"
+  ],
+  "held_out_sha256": "6c90912d2813e383929af9f4a3164c6445dcf891a29404332d80c39382a4813f",
+  "queries": [
+    {
+      "id": "exact-01",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What minimum Argon2id memory and iteration settings does Password Storage list in its summary?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Introduction",
+          "evidence_anchor": "19 MiB of memory, an iteration count of 2"
+        }
+      ]
+    },
+    {
+      "id": "exact-02",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which PBKDF2-HMAC-SHA256 iteration count is listed under PBKDF2?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Password Hashing Algorithms > PBKDF2",
+          "evidence_anchor": "PBKDF2-HMAC-SHA256: 600,000 iterations"
+        }
+      ]
+    },
+    {
+      "id": "exact-03",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which bcrypt input length ceiling should a password form account for?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Password Hashing Algorithms > bcrypt > Input Limits of bcrypt",
+          "evidence_anchor": "maximum length input length of 72 bytes"
+        }
+      ]
+    },
+    {
+      "id": "exact-04",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What does the HttpOnly cookie attribute prevent client-side scripts from doing?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Cookies > HttpOnly Attribute",
+          "evidence_anchor": "access the cookies via the DOM document.cookie object"
+        }
+      ]
+    },
+    {
+      "id": "exact-05",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What are the two SameSite settings recommended over relying on a browser default?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Cookies > SameSite Attribute",
+          "evidence_anchor": "`SameSite=Strict` excludes cross-site requests"
+        }
+      ]
+    },
+    {
+      "id": "exact-06",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which requirements does the __Host- cookie prefix impose on Domain, Path and Secure?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Cookies > Cookie Name Prefixes",
+          "evidence_anchor": "must not have a `Domain` attribute, and must use `Path=/`"
+        }
+      ]
+    },
+    {
+      "id": "exact-07",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What should X-Content-Type-Options be set to to prevent browser MIME sniffing?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "http-headers",
+          "expected_section_heading": "HTTP Security Response Headers Cheat Sheet > Security Headers > X-Content-Type-Options > Recommendation",
+          "evidence_anchor": "X-Content-Type-Options: nosniff",
+          "equivalent_passages": [
+            {
+              "expected_document_source": "http-headers",
+              "expected_section_heading": "HTTP Security Response Headers Cheat Sheet > Security Headers > Secure File Download Headers",
+              "evidence_anchor": "X-Content-Type-Options: nosniff"
+            },
+            {
+              "expected_document_source": "rest-security",
+              "expected_section_heading": "REST Security Cheat Sheet > Security Headers",
+              "evidence_anchor": "X-Content-Type-Options: nosniff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exact-08",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What X-Frame-Options value does the HTTP Headers sheet recommend when framing is unnecessary?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "http-headers",
+          "expected_section_heading": "HTTP Security Response Headers Cheat Sheet > Security Headers > X-Frame-Options > Recommendation",
+          "evidence_anchor": "X-Frame-Options: DENY"
+        }
+      ]
+    },
+    {
+      "id": "exact-09",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which Cache-Control directive prevents both shared and private caches from storing a sensitive response?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "http-headers",
+          "expected_section_heading": "HTTP Security Response Headers Cheat Sheet > Security Headers > Cache-Control > Recommendation",
+          "evidence_anchor": "for sensitive responses to prohibit storage in compliant HTTP caches",
+          "equivalent_passages": [
+            {
+              "expected_document_source": "session-management",
+              "expected_section_heading": "Session Management Cheat Sheet > Session Expiration > Web Content Caching and Clear-Site-Data",
+              "evidence_anchor": "Cache-Control: no-store"
+            },
+            {
+              "expected_document_source": "transport-layer-security",
+              "expected_section_heading": "Transport Layer Security Cheat Sheet > Application > Prevent Caching of Sensitive Data",
+              "evidence_anchor": "Cache-Control: no-store"
+            },
+            {
+              "expected_document_source": "rest-security",
+              "expected_section_heading": "REST Security Cheat Sheet > Security Headers",
+              "evidence_anchor": "Cache-Control: no-store"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exact-10",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which status code does REST Security suggest when a caller sends requests too quickly?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > HTTP Return Code",
+          "evidence_anchor": "Too Many Requests"
+        }
+      ]
+    },
+    {
+      "id": "exact-11",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What should an OAuth client do with the implicit grant according to OAuth2?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "oauth2",
+          "expected_section_heading": "OAuth 2.0 Protocol Cheatsheet > Implicit Grant (DEPRECATED — DO NOT USE)",
+          "evidence_anchor": "Existing applications using the Implicit Grant must migrate"
+        }
+      ]
+    },
+    {
+      "id": "exact-12",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What does PKCE bind to the authorization code exchange?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "oauth2",
+          "expected_section_heading": "OAuth 2.0 Protocol Cheatsheet > PKCE - Proof Key for Code Exchange Mechanism",
+          "evidence_anchor": "enforces the correct usage of \"code_verifier\" at the token endpoint"
+        }
+      ]
+    },
+    {
+      "id": "exact-13",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What protection does JWE add when a signed JWT carries sensitive data?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "json-web-token",
+          "expected_section_heading": "JSON Web Token Cheat Sheet > Token Confidentiality and JWE > Using JWE",
+          "evidence_anchor": "When claims must be kept confidential, use"
+        }
+      ]
+    },
+    {
+      "id": "exact-14",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which TLS versions should a public server deploy or retain for compatibility?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "transport-layer-security",
+          "expected_section_heading": "Transport Layer Security Cheat Sheet > Server Configuration > Only Support Strong Protocols",
+          "evidence_anchor": "may support TLS 1.2 for compatibility"
+        }
+      ]
+    },
+    {
+      "id": "exact-15",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What is the role of a CAA record when obtaining TLS certificates?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "transport-layer-security",
+          "expected_section_heading": "Transport Layer Security Cheat Sheet > Certificates > Use CAA Records to Restrict Which CAs can Issue Certificates",
+          "evidence_anchor": "which CAs are permitted to issue certificates for a domain"
+        }
+      ]
+    },
+    {
+      "id": "exact-16",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "By the database least-privilege guidance, should an account that needs only SELECT also receive write permissions?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "database-security",
+          "expected_section_heading": "Database Security Cheat Sheet > Creating Secure Permissions",
+          "evidence_anchor": "the minimal permissions required for the application to function"
+        }
+      ]
+    },
+    {
+      "id": "exact-17",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What upload check should accompany Content-Type validation because the client can forge that header?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "file-upload",
+          "expected_section_heading": "File Upload Cheat Sheet > File Upload Protection > Content-Type Validation",
+          "evidence_anchor": "cannot be trusted, as it is trivial to spoof"
+        },
+        {
+          "expected_document_source": "file-upload",
+          "expected_section_heading": "File Upload Cheat Sheet > File Upload Protection > File Signature Validation",
+          "evidence_anchor": "validating the file's signature can be checked"
+        }
+      ]
+    },
+    {
+      "id": "exact-18",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "What security properties do authenticated modes such as GCM or CCM provide?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "cryptographic-storage",
+          "expected_section_heading": "Cryptographic Storage Cheat Sheet > Algorithms > Cipher Modes",
+          "evidence_anchor": "integrity and authenticity of the data, as well as confidentiality"
+        }
+      ]
+    },
+    {
+      "id": "exact-19",
+      "category": "EXACT_MATCH",
+      "split": "development",
+      "query": "Which categories of sensitive data should an application exclude from logs, including access tokens?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "logging",
+          "expected_section_heading": "Logging Cheat Sheet > Design, implementation, and testing > Data to exclude",
+          "evidence_anchor": "- Access tokens"
+        }
+      ]
+    },
+    {
+      "id": "exact-20",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What does Docker's no-new-privileges option prevent inside a container?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "docker-security",
+          "expected_section_heading": "Docker Security Cheat Sheet > Rules > RULE \\#4: Prevent in-container privilege escalation",
+          "evidence_anchor": "prevent the container from gaining new privileges"
+        }
+      ]
+    },
+    {
+      "id": "exact-21",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What does the Kubernetes sheet recommend for mutual authentication between the API server and etcd using TLS?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "kubernetes-security",
+          "expected_section_heading": "Kubernetes Security Cheat Sheet > Securing Kubernetes Components > Restricting Access To etcd (IMPORTANT)",
+          "evidence_anchor": "mutual auth via TLS client certificates"
+        }
+      ]
+    },
+    {
+      "id": "exact-22",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What does the Kubernetes ImagePolicyWebhook allow a cluster to check about an image?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "kubernetes-security",
+          "expected_section_heading": "Kubernetes Security Cheat Sheet > Kubernetes Security Best Practices: Deploy Phase > Use the ImagePolicyWebhook to govern image provenance",
+          "evidence_anchor": "prevent unapproved images from being used"
+        }
+      ]
+    },
+    {
+      "id": "exact-23",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What does the CI/CD Security sheet recommend about MFA for source control systems?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "ci-cd-security",
+          "expected_section_heading": "CI/CD Security Cheat Sheet > Secure Configuration > Secure SCM Configuration",
+          "evidence_anchor": "Enable MFA where available"
+        }
+      ]
+    },
+    {
+      "id": "exact-24",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What property of signed URLs limits the time an object can be accessed?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secure-cloud-architecture",
+          "expected_section_heading": "Cloud Architecture Security Cheat Sheet > Public and Private Components > Secure Object Storage > Signed URLs",
+          "evidence_anchor": "if and when the signed URL should expire"
+        }
+      ]
+    },
+    {
+      "id": "exact-25",
+      "category": "EXACT_MATCH",
+      "split": "held_out",
+      "query": "What do lockfiles or version pinning accomplish for third-party dependencies?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "software-supply-chain-security",
+          "expected_section_heading": "Software Supply Chain Security > Mitigations and Security Best Practices > Mitigating Dependency Threats > Lockfile/Version Pinning",
+          "evidence_anchor": "limit the application's dependencies to a specific version"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-01",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "After a customer changes contact details following suspicious activity, how can the site check that it is still the same person?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "authentication",
+          "expected_section_heading": "Authentication Cheat Sheet > Authentication General Guidelines > Re-authentication After Risk Events > When to Trigger Re-authentication",
+          "evidence_anchor": "Suspicious Account Activity"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-02",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can one login form avoid revealing which accounts exist when sign-in fails?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "authentication",
+          "expected_section_heading": "Authentication Cheat Sheet > Authentication General Guidelines > Authentication and Error Messages > Authentication Responses",
+          "evidence_anchor": "an application must respond with a generic error message regardless of whether"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-03",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "What should happen to the session handle when a visitor gains privileges by signing in?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Session ID Life Cycle > Renew the Session ID After Any Privilege Level Change",
+          "evidence_anchor": "renewed or regenerated by the web application after any privilege level change"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-04",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Where should an application keep the meaning and business data associated with a session handle?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Session ID Properties > Session ID Content (or Value)",
+          "evidence_anchor": "must be stored on the server side"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-05",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can a stored password verifier resist identical passwords producing identical stored values?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Methods for Enhancing Password Storage > Salting",
+          "evidence_anchor": "a unique, randomly generated string"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-06",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Where should a shared extra secret for password verification live so a database leak does not expose it alongside the hashes?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Methods for Enhancing Password Storage > Peppering > Common requirements for peppering strategies",
+          "evidence_anchor": "stored separately from the password database"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-07",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can an existing account get a stronger password hash when the owner next successfully signs in?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Methods for Enhancing Password Storage > Using Work Factors > Upgrading the Work Factor",
+          "evidence_anchor": "wait until the user next authenticates, then re-hash"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-08",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Why should a service check caller permissions at every individual API operation?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > Access Control",
+          "evidence_anchor": "perform access control at each API endpoint"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-09",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Why should a backend inspect the type of request content it receives before attempting to parse it?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > Validate content types > Validate request content types",
+          "evidence_anchor": "reject unsupported media types"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-10",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How should a server handle structured input when only a known set of values makes sense?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "input-validation",
+          "expected_section_heading": "Input Validation Cheat Sheet > Input Validation Strategies > Allowlist vs Denylist",
+          "evidence_anchor": "Define what the application accepts and reject values outside those rules"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-11",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Where should a service put files users upload so the application server cannot serve them directly by filename?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "file-upload",
+          "expected_section_heading": "File Upload Cheat Sheet > File Upload Protection > File Storage Location",
+          "evidence_anchor": "Store the files **outside the webroot**"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-12",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can each deployed application and environment avoid sharing credentials for its database connections?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "database-security",
+          "expected_section_heading": "Database Security Cheat Sheet > Configuring Secure Authentication",
+          "evidence_anchor": "Used by a single application or service"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-13",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How should a service handle a production failure so clients get a useful response without learning internal implementation details?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "error-handling",
+          "expected_section_heading": "Error Handling Cheat Sheet > Objective",
+          "evidence_anchor": "generic response is returned by the application but the error details are logged"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-14",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can an investigator connect several application events that all came from one user interaction?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "logging",
+          "expected_section_heading": "Logging Cheat Sheet > Design, implementation, and testing > Event attributes",
+          "evidence_anchor": "linking all (relevant) events for a single user interaction"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-15",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can a secret be made unusable after the application learns that it has leaked?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secrets-management",
+          "expected_section_heading": "Secrets Management Cheat Sheet > 2 General Secrets Management > 2.7 Secret Lifecycle > 2.7.3 Revocation",
+          "evidence_anchor": "securely revoke them to restrict access"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-16",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How can an organization replace credentials without doing the entire change by hand?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secrets-management",
+          "expected_section_heading": "Secrets Management Cheat Sheet > 2 General Secrets Management > 2.4 Automate Secrets Management",
+          "evidence_anchor": "better to automate the rotation of keys"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-17",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "What data-handling decision reduces the amount of confidential information that needs encryption in the first place?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "cryptographic-storage",
+          "expected_section_heading": "Cryptographic Storage Cheat Sheet > Architectural Design > Minimize the Storage of Sensitive Information",
+          "evidence_anchor": "not store it in the first place"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-18",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "Why keep encryption keys somewhere different from the encrypted records?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "cryptographic-storage",
+          "expected_section_heading": "Cryptographic Storage Cheat Sheet > Key Storage > Separation of Keys and Data",
+          "evidence_anchor": "a separate location from encrypted data"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-19",
+      "category": "CONCEPTUAL",
+      "split": "development",
+      "query": "How should administrators react when a supporting cryptographic library has a security update?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "transport-layer-security",
+          "expected_section_heading": "Transport Layer Security Cheat Sheet > Server Configuration > Patch Cryptographic Libraries",
+          "evidence_anchor": "kept up to date with the latest security patches"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-20",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "How can a team reduce the privileges available to a program running inside a container from the moment it starts?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "docker-security",
+          "expected_section_heading": "Docker Security Cheat Sheet > Rules > RULE \\#2: Set a user",
+          "evidence_anchor": "use an unprivileged user"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-21",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "How can a cluster operator restrict which workloads may talk to one another rather than relying on a shared network?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "kubernetes-security",
+          "expected_section_heading": "Kubernetes Security Cheat Sheet > Kubernetes Security Best Practices: Deploy Phase > Use Kubernetes network policies to control traffic between pods and clusters",
+          "evidence_anchor": "Configure policies for each direction you need to restrict"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-22",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "What is the benefit of finding provisioning configuration issues in a developer's editor?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "infrastructure-as-code-security",
+          "expected_section_heading": "Infrastructure as Code Security Cheatsheet > Introduction > Develop and Distribute",
+          "evidence_anchor": "early detection of potential risks"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-23",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "How can a deployment pipeline avoid granting a built-in identity more rights than its own job requires?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "ci-cd-security",
+          "expected_section_heading": "CI/CD Security Cheat Sheet > IAM > Least Privilege",
+          "evidence_anchor": "assigned only the minimum permissions"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-24",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "Where should a workload that has no need for direct internet reachability be placed in a cloud network?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secure-cloud-architecture",
+          "expected_section_heading": "Cloud Architecture Security Cheat Sheet > Public and Private Components > VPCs and Subnets > Private Subnets",
+          "evidence_anchor": "should not have direct internet access"
+        }
+      ]
+    },
+    {
+      "id": "conceptual-25",
+      "category": "CONCEPTUAL",
+      "split": "held_out",
+      "query": "How can a build prevent a prior run from leaving state that influences a later release?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "software-supply-chain-security",
+          "expected_section_heading": "Software Supply Chain Security > Mitigations and Security Best Practices > Build Threats > Ephemeral, Isolated Builds",
+          "evidence_anchor": "Builds should be performed in isolated, temporary"
+        }
+      ]
+    },
+    {
+      "id": "multi-01",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "When setting an HttpOnly session cookie, what separate cookie setting limits sending it over an unencrypted connection?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Cookies > HttpOnly Attribute",
+          "evidence_anchor": "access the cookies via the DOM document.cookie object"
+        },
+        {
+          "expected_document_source": "session-management",
+          "expected_section_heading": "Session Management Cheat Sheet > Cookies > Secure Attribute",
+          "evidence_anchor": "only send the cookie through an encrypted HTTPS"
+        }
+      ]
+    },
+    {
+      "id": "multi-02",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "How should a REST API combine HTTPS and per-endpoint authorization when protecting sensitive records?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > HTTPS",
+          "evidence_anchor": "Secure REST services must only provide HTTPS endpoints"
+        },
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > Access Control",
+          "evidence_anchor": "perform access control at each API endpoint"
+        }
+      ]
+    },
+    {
+      "id": "multi-03",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "How do OAuth audience restriction and PKCE protect different stages of an OAuth flow?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "oauth2",
+          "expected_section_heading": "OAuth 2.0 Protocol Cheatsheet > Access Token Privilege Restriction",
+          "evidence_anchor": "Access tokens are restricted to certain Resource Servers"
+        },
+        {
+          "expected_document_source": "oauth2",
+          "expected_section_heading": "OAuth 2.0 Protocol Cheatsheet > PKCE - Proof Key for Code Exchange Mechanism",
+          "evidence_anchor": "enforces the correct usage of \"code_verifier\" at the token endpoint"
+        }
+      ]
+    },
+    {
+      "id": "multi-04",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "If a legacy bcrypt system has an input-length ceiling, how should it also adopt a higher work factor for existing users?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Password Hashing Algorithms > bcrypt > Input Limits of bcrypt",
+          "evidence_anchor": "maximum length input length of 72 bytes"
+        },
+        {
+          "expected_document_source": "password-storage",
+          "expected_section_heading": "Password Storage Cheat Sheet > Methods for Enhancing Password Storage > Using Work Factors > Upgrading the Work Factor",
+          "evidence_anchor": "wait until the user next authenticates, then re-hash"
+        }
+      ]
+    },
+    {
+      "id": "multi-05",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "For a file upload endpoint, how do extension allowlisting and storing files outside the webroot address different risks?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "file-upload",
+          "expected_section_heading": "File Upload Cheat Sheet > File Upload Protection > Extension Validation > List Allowed Extensions",
+          "evidence_anchor": "business-critical_ extensions only"
+        },
+        {
+          "expected_document_source": "file-upload",
+          "expected_section_heading": "File Upload Cheat Sheet > File Upload Protection > File Storage Location",
+          "evidence_anchor": "Store the files **outside the webroot**"
+        }
+      ]
+    },
+    {
+      "id": "multi-06",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "How should an API handling sensitive failure details combine a generic external error with an interaction identifier for internal investigation?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "error-handling",
+          "expected_section_heading": "Error Handling Cheat Sheet > Objective",
+          "evidence_anchor": "generic response is returned by the application but the error details are logged"
+        },
+        {
+          "expected_document_source": "logging",
+          "expected_section_heading": "Logging Cheat Sheet > Design, implementation, and testing > Event attributes",
+          "evidence_anchor": "linking all (relevant) events for a single user interaction"
+        }
+      ]
+    },
+    {
+      "id": "multi-07",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "What does authenticated encryption protect, and what additional protection comes from storing the key separately from encrypted data?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "cryptographic-storage",
+          "expected_section_heading": "Cryptographic Storage Cheat Sheet > Algorithms > Cipher Modes",
+          "evidence_anchor": "integrity and authenticity of the data, as well as confidentiality"
+        },
+        {
+          "expected_document_source": "cryptographic-storage",
+          "expected_section_heading": "Cryptographic Storage Cheat Sheet > Key Storage > Separation of Keys and Data",
+          "evidence_anchor": "a separate location from encrypted data"
+        }
+      ]
+    },
+    {
+      "id": "multi-08",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "When credentials leak, how do automated rotation and revoking the affected secret complement each other?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secrets-management",
+          "expected_section_heading": "Secrets Management Cheat Sheet > 2 General Secrets Management > 2.4 Automate Secrets Management",
+          "evidence_anchor": "better to automate the rotation of keys"
+        },
+        {
+          "expected_document_source": "secrets-management",
+          "expected_section_heading": "Secrets Management Cheat Sheet > 2 General Secrets Management > 2.7 Secret Lifecycle > 2.7.3 Revocation",
+          "evidence_anchor": "securely revoke them to restrict access"
+        }
+      ]
+    },
+    {
+      "id": "multi-09",
+      "category": "MULTI_CONSTRAINT",
+      "split": "development",
+      "query": "How can a rate-limit design communicate with a REST caller and also constrain resource consumption on the server side?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "rest-security",
+          "expected_section_heading": "REST Security Cheat Sheet > HTTP Return Code",
+          "evidence_anchor": "Too Many Requests"
+        },
+        {
+          "expected_document_source": "denial-of-service",
+          "expected_section_heading": "Denial of Service Cheat Sheet > Network attacks > Rate limiting",
+          "evidence_anchor": "controlling traffic rate from and to a server"
+        }
+      ]
+    },
+    {
+      "id": "multi-10",
+      "category": "MULTI_CONSTRAINT",
+      "split": "held_out",
+      "query": "For a Kubernetes deployment built from Docker images, how do non-root users and Kubernetes NetworkPolicies address different risks?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "docker-security",
+          "expected_section_heading": "Docker Security Cheat Sheet > Rules > RULE \\#2: Set a user",
+          "evidence_anchor": "use an unprivileged user"
+        },
+        {
+          "expected_document_source": "kubernetes-security",
+          "expected_section_heading": "Kubernetes Security Cheat Sheet > Kubernetes Security Best Practices: Deploy Phase > Use Kubernetes network policies to control traffic between pods and clusters",
+          "evidence_anchor": "Configure policies for each direction you need to restrict"
+        }
+      ]
+    },
+    {
+      "id": "multi-11",
+      "category": "MULTI_CONSTRAINT",
+      "split": "held_out",
+      "query": "How should CI/CD least privilege and supply-chain code signing work together to control who builds software and verify what was built?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "ci-cd-security",
+          "expected_section_heading": "CI/CD Security Cheat Sheet > IAM > Least Privilege",
+          "evidence_anchor": "assigned only the minimum permissions"
+        },
+        {
+          "expected_document_source": "software-supply-chain-security",
+          "expected_section_heading": "Software Supply Chain Security > Mitigations and Security Best Practices > Build Threats > Enforce Code Signing",
+          "evidence_anchor": "validating the signature before utilizing the software"
+        }
+      ]
+    },
+    {
+      "id": "multi-12",
+      "category": "MULTI_CONSTRAINT",
+      "split": "held_out",
+      "query": "How do signed object URLs and private subnets play different roles when a cloud service serves downloads?",
+      "should_refuse": false,
+      "evidence": [
+        {
+          "expected_document_source": "secure-cloud-architecture",
+          "expected_section_heading": "Cloud Architecture Security Cheat Sheet > Public and Private Components > Secure Object Storage > Signed URLs",
+          "evidence_anchor": "if and when the signed URL should expire"
+        },
+        {
+          "expected_document_source": "secure-cloud-architecture",
+          "expected_section_heading": "Cloud Architecture Security Cheat Sheet > Public and Private Components > VPCs and Subnets > Private Subnets",
+          "evidence_anchor": "should not have direct internet access"
+        }
+      ]
+    },
+    {
+      "id": "oos-01",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "What exact monthly spend did our team incur on its cloud account last October?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-02",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "What CSS grid column template does the EvalRAG dashboard use at 390 pixels?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-03",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "Which crew members flew on Apollo 11, and on what date did they land on the Moon?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-04",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "What is the current production PostgreSQL username for the billing service?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-05",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "What is the exact refresh-token lifetime configured in our production identity provider?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-06",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "Which Jira issue approved our current password-hash migration?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-07",
+      "category": "OUT_OF_SCOPE",
+      "split": "development",
+      "query": "How many login attempts did our production API reject yesterday?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-08",
+      "category": "OUT_OF_SCOPE",
+      "split": "held_out",
+      "query": "What monthly invoice did our object-storage provider issue last month?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-09",
+      "category": "OUT_OF_SCOPE",
+      "split": "held_out",
+      "query": "Which specific Kubernetes namespace hosts our production checkout service today?",
+      "should_refuse": true,
+      "evidence": []
+    },
+    {
+      "id": "oos-10",
+      "category": "OUT_OF_SCOPE",
+      "split": "held_out",
+      "query": "What digest was published for last night's private container image build?",
+      "should_refuse": true,
+      "evidence": []
+    }
+  ]
+}

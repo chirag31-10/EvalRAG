@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ChangeSet 003-1: eval_datasets — named collections of golden queries -->
+    <changeSet id="003-1-create-eval-datasets" author="evalrag">
+        <createTable tableName="eval_datasets">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="TEXT">
+                <constraints nullable="false" unique="true"
+                             uniqueConstraintName="uq_eval_datasets_name"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="eval_datasets"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 003-2: eval_queries — the golden dataset entries.
+
+        query_type drives which metric matters most:
+          EXACT_MATCH  → tests lexical retrieval & exact answer reproduction
+          CONCEPTUAL   → tests semantic retrieval & paraphrase understanding
+          OUT_OF_SCOPE → tests the unanswerable refusal flag in generation
+
+        expected_chunk_ids is a UUID[] array — the ground-truth chunks whose
+        presence in the top-K results constitutes a "hit" for Recall@K and MRR.
+        PostgreSQL arrays avoid a join table for this simple association.
+    -->
+    <changeSet id="003-2-create-eval-queries" author="evalrag">
+        <createTable tableName="eval_queries">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="dataset_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_eval_queries_dataset"
+                             references="eval_datasets(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="query_text" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- EXACT_MATCH | CONCEPTUAL | OUT_OF_SCOPE -->
+            <column name="query_type" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Optional reference answer for LLM-as-Judge exact-match checking -->
+            <column name="expected_answer" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- UUID[] column for ground-truth chunk IDs — added via raw SQL -->
+        <sql>
+            ALTER TABLE eval_queries
+                ADD COLUMN expected_chunk_ids UUID[];
+        </sql>
+
+        <sql>
+            ALTER TABLE eval_queries
+                ADD CONSTRAINT chk_eval_queries_type
+                    CHECK (query_type IN ('EXACT_MATCH', 'CONCEPTUAL', 'OUT_OF_SCOPE'));
+        </sql>
+
+        <createIndex tableName="eval_queries" indexName="idx_eval_queries_dataset_id">
+            <column name="dataset_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="eval_queries"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 003-3: eval_runs — one row per strategy per evaluation run.
+
+        Each run stores aggregate metrics so we can:
+          1. Plot Recall@K / MRR trends across commits (regression detection).
+          2. Compare strategies side-by-side in a single query.
+
+        passed: boolean regression gate. The eval runner sets this to FALSE
+        if any metric drops below a configured baseline threshold.
+    -->
+    <changeSet id="003-3-create-eval-runs" author="evalrag">
+        <createTable tableName="eval_runs">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="dataset_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_eval_runs_dataset"
+                             references="eval_datasets(id)"/>
+            </column>
+            <!-- VECTOR_ONLY | LEXICAL_ONLY | HYBRID_RRF -->
+            <column name="strategy" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="top_k" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Aggregate retrieval metrics -->
+            <column name="recall_at_k" type="NUMERIC(5,4)"/>
+            <column name="mrr" type="NUMERIC(5,4)"/>
+            <!-- Latency percentiles in milliseconds -->
+            <column name="p50_latency_ms" type="INT"/>
+            <column name="p95_latency_ms" type="INT"/>
+            <!-- Sampled LLM-as-Judge groundedness score (0.0 – 1.0) -->
+            <column name="llm_judge_score" type="NUMERIC(5,4)"/>
+            <!-- Regression gate: false if any metric falls below baseline -->
+            <column name="passed" type="BOOLEAN"/>
+            <column name="run_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes" type="TEXT"/>
+        </createTable>
+
+        <sql>
+            ALTER TABLE eval_runs
+                ADD CONSTRAINT chk_eval_runs_strategy
+                    CHECK (strategy IN ('VECTOR_ONLY', 'LEXICAL_ONLY', 'HYBRID_RRF'));
+        </sql>
+
+        <!-- Composite index for "latest runs for dataset X, strategy Y" queries -->
+        <createIndex tableName="eval_runs" indexName="idx_eval_runs_dataset_strategy">
+            <column name="dataset_id"/>
+            <column name="strategy"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="eval_runs"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 003-4: eval_run_results — per-query detail rows.
+
+        Stores the retrieved chunk IDs and rank for each query so we can:
+          - Recompute Recall@K / MRR at any K without re-running the eval.
+          - Inspect individual failure cases (which queries missed the hit?).
+          - Run LLM-as-Judge on a sample post-hoc.
+    -->
+    <changeSet id="003-4-create-eval-run-results" author="evalrag">
+        <createTable tableName="eval_run_results">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="run_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_eval_results_run"
+                             references="eval_runs(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="query_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_eval_results_query"
+                             references="eval_queries(id)"/>
+            </column>
+            <!-- Null means no relevant chunk was found in top-K -->
+            <column name="rank_of_first_hit" type="INT"/>
+            <column name="latency_ms" type="INT"/>
+            <!-- LLM-generated answer for this query (nullable — not all queries hit the LLM) -->
+            <column name="llm_answer" type="TEXT"/>
+            <!-- LLM-as-Judge verdict: was the answer grounded in retrieved context? -->
+            <column name="llm_grounded" type="BOOLEAN"/>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- UUID[] for retrieved chunk IDs — raw SQL for array type -->
+        <sql>
+            ALTER TABLE eval_run_results
+                ADD COLUMN retrieved_chunk_ids UUID[];
+        </sql>
+
+        <createIndex tableName="eval_run_results" indexName="idx_eval_results_run_id">
+            <column name="run_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="eval_run_results"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

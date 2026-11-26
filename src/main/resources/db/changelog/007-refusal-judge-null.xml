@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="007-1-refusal-judge-null" author="evalrag">
+        <sql>
+            UPDATE eval_run_results
+            SET llm_grounded = NULL
+            WHERE llm_unanswerable IS TRUE AND llm_grounded IS NOT NULL;
+
+            ALTER TABLE eval_run_results
+            ADD CONSTRAINT chk_eval_run_results_refusal_has_no_verdict
+            CHECK (llm_unanswerable IS NOT TRUE OR llm_grounded IS NULL);
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE eval_run_results
+                DROP CONSTRAINT chk_eval_run_results_refusal_has_no_verdict;
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

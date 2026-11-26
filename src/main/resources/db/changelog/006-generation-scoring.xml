@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="006-1-generation-scoring" author="evalrag">
+        <addColumn tableName="eval_runs">
+            <column name="out_of_scope_refusal_rate" type="NUMERIC(5,4)"/>
+            <column name="answerable_false_refusal_rate" type="NUMERIC(5,4)"/>
+        </addColumn>
+        <addColumn tableName="eval_run_results">
+            <column name="llm_unanswerable" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

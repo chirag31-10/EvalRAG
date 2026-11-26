@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: evalrag
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NEON_DB_URL
+        sync: false
+      - key: NEON_DB_USER
+        sync: false
+      - key: NEON_DB_PASS
+        sync: false
+      - key: GOOGLE_AI_API_KEY
+        sync: false
+      - key: DEMO_PASSWORD
+        generateValue: true

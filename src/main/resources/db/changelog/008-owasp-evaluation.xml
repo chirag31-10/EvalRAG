@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="008-1-owasp-evaluation" author="evalrag">
+        <sql>
+            ALTER TABLE eval_queries DROP CONSTRAINT chk_eval_queries_type;
+            ALTER TABLE eval_queries ADD CONSTRAINT chk_eval_queries_type
+                CHECK (query_type IN ('EXACT_MATCH', 'CONCEPTUAL', 'MULTI_CONSTRAINT', 'OUT_OF_SCOPE'));
+        </sql>
+        <addColumn tableName="eval_queries">
+            <column name="evaluation_split" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="eval_run_results">
+            <column name="recall_at_k" type="NUMERIC(9,8)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

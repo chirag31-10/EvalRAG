@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        ChangeSet 002-1: Create the `document_chunks` table.
+
+        Design notes:
+        - embedding VECTOR(768): 768-dimensional dense vector from
+          text-embedding-004. Stored natively by pgvector.
+        - tsv TSVECTOR: pre-computed at insert time by a trigger (002-2).
+          Storing the tsvector avoids recomputing it on every query.
+        - heading_path: breadcrumb string (e.g. "§1 Intro > §1.2 Setup")
+          preserved for citation context in generated answers.
+        - UNIQUE(document_id, chunk_index): ensures deterministic
+          re-chunking — the same document always produces the same
+          positional chunks, enabling transactional replacement.
+    -->
+    <changeSet id="002-1-create-document-chunks" author="evalrag">
+        <createTable tableName="document_chunks">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="document_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_chunks_document"
+                             references="documents(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="chunk_index" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Breadcrumb heading path for citation display -->
+            <column name="heading_path" type="TEXT"/>
+            <!-- Token count stored for prompt-budget enforcement at generation time -->
+            <column name="token_count" type="INT"/>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Positional uniqueness: same document → same chunk slots -->
+        <addUniqueConstraint
+                tableName="document_chunks"
+                columnNames="document_id, chunk_index"
+                constraintName="uq_chunks_doc_index"/>
+
+        <!-- Foreign key index (also used by ON DELETE CASCADE scan) -->
+        <createIndex tableName="document_chunks" indexName="idx_chunks_document_id">
+            <column name="document_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="document_chunks"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 002-2: Add pgvector and tsvector columns via raw SQL.
+
+        Why raw SQL instead of Liquibase <addColumn>?
+        Liquibase's <addColumn> does not understand the VECTOR(768) or TSVECTOR
+        custom PostgreSQL types. We use <sql> for these columns only.
+    -->
+    <changeSet id="002-2-add-vector-and-tsv-columns" author="evalrag">
+        <sql>
+            ALTER TABLE document_chunks
+                ADD COLUMN embedding VECTOR(768),
+                ADD COLUMN tsv       TSVECTOR;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE document_chunks
+                    DROP COLUMN IF EXISTS embedding,
+                    DROP COLUMN IF EXISTS tsv;
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 002-3: HNSW index for approximate nearest-neighbour (ANN) search.
+
+        Trade-off (HNSW vs IVFFlat):
+        - IVFFlat requires a training pass over existing data to build cluster
+          centroids. It fails or degrades badly on an empty or small table.
+        - HNSW builds incrementally, row by row. Perfect for a table that
+          starts empty and grows over time.
+        - m=16 / ef_construction=64: balanced defaults. m controls graph
+          connectivity (higher = better recall, more memory). ef_construction
+          controls build-time beam width (higher = better recall, slower insert).
+        - At query time, SET hnsw.ef_search = 100 for higher recall at the
+          cost of slightly more scan work.
+    -->
+    <changeSet id="002-3-hnsw-index" author="evalrag">
+        <sql>
+            CREATE INDEX idx_chunks_embedding_hnsw
+                ON document_chunks
+                    USING hnsw (embedding vector_cosine_ops)
+                WITH (m = 16, ef_construction = 64);
+        </sql>
+        <rollback>
+            <sql>DROP INDEX IF EXISTS idx_chunks_embedding_hnsw;</sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 002-4: GIN index for full-text search on the tsvector column.
+
+        GIN (Generalized Inverted Index) is the standard index type for
+        tsvector. It stores a posting list per lexeme, enabling fast
+        @@ (tsvector match) queries.
+
+        Alternative: GiST index — supports proximity ranking natively but
+        is slower to build and query for exact lexeme matches.
+        Recommendation: GIN for FTS is the canonical PostgreSQL answer.
+    -->
+    <changeSet id="002-4-gin-index" author="evalrag">
+        <sql>
+            CREATE INDEX idx_chunks_tsv_gin
+                ON document_chunks
+                    USING gin (tsv);
+        </sql>
+        <rollback>
+            <sql>DROP INDEX IF EXISTS idx_chunks_tsv_gin;</sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 002-5: Trigger to auto-populate the tsv column on INSERT/UPDATE.
+
+        Storing the tsvector rather than computing it inline in every query
+        avoids repeated CPU work and keeps query plans simple. The trigger
+        fires BEFORE INSERT OR UPDATE so the row is indexed before the GIN
+        index sees it.
+
+        'english' dictionary: handles stemming (run/runs/running → run)
+        and stop-word removal. For multilingual corpora, use 'simple' or
+        a language-agnostic approach.
+    -->
+    <changeSet id="002-5-tsv-trigger" author="evalrag">
+        <!--
+            splitStatements="false" is REQUIRED here.
+            Liquibase's default SQL splitter cuts on every semicolon, which
+            truncates the dollar-quoted PL/pgSQL body before the closing $$.
+            With splitStatements="false" the entire block is sent to PostgreSQL
+            as one atomic statement, which is the only way dollar-quoting works.
+        -->
+        <sql splitStatements="false" stripComments="false">
+            CREATE OR REPLACE FUNCTION chunks_tsv_update() RETURNS trigger AS $$
+            BEGIN
+                NEW.tsv := to_tsvector('english', coalesce(NEW.content, ''));
+                RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql
+        </sql>
+        <sql splitStatements="false">
+            CREATE TRIGGER trg_chunks_tsv_update
+                BEFORE INSERT OR UPDATE OF content
+                ON document_chunks
+                FOR EACH ROW
+            EXECUTE FUNCTION chunks_tsv_update()
+        </sql>
+        <rollback>
+            <sql splitStatements="false">
+                DROP TRIGGER IF EXISTS trg_chunks_tsv_update ON document_chunks
+            </sql>
+            <sql splitStatements="false">
+                DROP FUNCTION IF EXISTS chunks_tsv_update()
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

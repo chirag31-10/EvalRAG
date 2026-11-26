@@ -1,0 +1,195 @@
+{
+  "name": "backend-smoke-v1",
+  "description": "Golden fixtures for the ten one-chunk backend documents used to verify hybrid retrieval.",
+  "documents": [
+    {
+      "key": "pool",
+      "title": "01 — PostgreSQL Connection Pool Runbook",
+      "content": "# Connection Pool Exhaustion\nThe alert POOL_BORROW_TIMEOUT fires when a request cannot borrow a HikariCP connection within two seconds. Check active connections and pending requests. Investigate slow transactions before increasing the pool size, because more connections can make an overloaded database slower."
+    },
+    {
+      "key": "webhook",
+      "title": "02 — Webhook Idempotency",
+      "content": "# Webhook Idempotency\nA payment webhook may be delivered more than once. Store the provider event ID under a unique constraint. Insert the event receipt and apply the balance change in one database transaction. If the receipt already exists, return success without applying the change again."
+    },
+    {
+      "key": "retry",
+      "title": "03 — Client Retry Safety",
+      "content": "# Safe Client Retries\nA caller that loses its network response may repeat a command the server already completed. Attach a stable operation token to both attempts. Store the original outcome under that token and return it on subsequent attempts, so the operation happens only once."
+    },
+    {
+      "key": "outbox",
+      "title": "04 — Transactional Outbox",
+      "content": "# Transactional Outbox\nRecord an order change and its outgoing message in the same database transaction. A separate relay publishes committed messages to the broker. If the relay crashes after publishing and before marking a message sent, it can publish the message again. Consumers deduplicate messages by ID."
+    },
+    {
+      "key": "inventory",
+      "title": "05 — Inventory Reservations",
+      "content": "# Inventory Reservations\nReserve stock using a conditional update that succeeds only when enough units remain. Store a reservation deadline. If checkout never completes, an expiry worker releases the reserved units. Finalizing an expired reservation must fail."
+    },
+    {
+      "key": "embedding",
+      "title": "06 — Ingestion Batch Size",
+      "content": "# Embedding Batches\nSend multiple document chunks per embedding API request to reduce network round trips. Bound the batch size and validate the number and dimensions of returned vectors before persisting them. A failed replacement leaves the previous committed chunks intact."
+    },
+    {
+      "key": "rate-limit",
+      "title": "07 — HTTP Rate Limiting",
+      "content": "# Token Bucket\nA token bucket replenishes capacity at a fixed rate and allows short bursts up to its capacity. A request consumes a token. If no token is available, return HTTP 429 and include Retry-After when the client can estimate its next allowed attempt."
+    },
+    {
+      "key": "cache",
+      "title": "08 — Cache Stampede Prevention",
+      "content": "# Cache Stampede Prevention\nWhen a popular cached value expires, many callers may try to recompute it at once. Let one request rebuild the value while the others wait or receive a recent stale value. Add random variation to expiry times so many keys do not expire together."
+    },
+    {
+      "key": "lexical",
+      "title": "09 — Full-Text Search",
+      "content": "# PostgreSQL Full-Text Search\nA GIN index helps PostgreSQL find rows whose tsvector matches a tsquery. The rank function ts_rank_cd rewards matching terms that occur close together. Use the same text search configuration when indexing documents and parsing search queries."
+    },
+    {
+      "key": "vector",
+      "title": "10 — Vector Search",
+      "content": "# Cosine Search\nStore dense embeddings for documents and compare them to the query embedding using cosine distance. Semantically related passages can rank well even when they share few words with the query. An HNSW index trades some recall for faster nearest-neighbor retrieval on larger collections."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "type": "EXACT_MATCH",
+      "query": "POOL_BORROW_TIMEOUT",
+      "relevantDocuments": [
+        "pool"
+      ],
+      "expectedAnswer": "The alert fires when a request cannot borrow a HikariCP connection within two seconds."
+    },
+    {
+      "id": "q02",
+      "type": "EXACT_MATCH",
+      "query": "webhook idempotency",
+      "relevantDocuments": [
+        "webhook"
+      ],
+      "expectedAnswer": "Store the provider event ID under a unique constraint and apply the balance change in the receipt transaction."
+    },
+    {
+      "id": "q03",
+      "type": "EXACT_MATCH",
+      "query": "transactional outbox",
+      "relevantDocuments": [
+        "outbox"
+      ],
+      "expectedAnswer": "Record the order change and outgoing message in the same transaction, then publish committed messages through a separate relay."
+    },
+    {
+      "id": "q04",
+      "type": "EXACT_MATCH",
+      "query": "HTTP 429 Retry-After",
+      "relevantDocuments": [
+        "rate-limit"
+      ],
+      "expectedAnswer": "When the bucket has no token, return HTTP 429 and include Retry-After when the next allowed attempt can be estimated."
+    },
+    {
+      "id": "q05",
+      "type": "EXACT_MATCH",
+      "query": "ts_rank_cd",
+      "relevantDocuments": [
+        "lexical"
+      ],
+      "expectedAnswer": "The rank function rewards matching terms that occur close together."
+    },
+    {
+      "id": "q06",
+      "type": "EXACT_MATCH",
+      "query": "HNSW cosine distance",
+      "relevantDocuments": [
+        "vector"
+      ],
+      "expectedAnswer": "Compare embeddings with cosine distance. HNSW trades some recall for faster nearest-neighbor retrieval on larger collections."
+    },
+    {
+      "id": "q07",
+      "type": "CONCEPTUAL",
+      "query": "How do I stop the same command from taking effect twice when the first reply never reaches the caller?",
+      "relevantDocuments": [
+        "retry"
+      ],
+      "expectedAnswer": "Reuse a stable operation token and return the original outcome from the first attempt."
+    },
+    {
+      "id": "q08",
+      "type": "CONCEPTUAL",
+      "query": "What keeps a surge of callers from all rebuilding an expired popular value?",
+      "relevantDocuments": [
+        "cache"
+      ],
+      "expectedAnswer": "Let one request rebuild it while others wait or receive a recent stale value. Vary expiry times to spread rebuilds."
+    },
+    {
+      "id": "q09",
+      "type": "CONCEPTUAL",
+      "query": "What happens to stock held for a shopper who never finishes paying?",
+      "relevantDocuments": [
+        "inventory"
+      ],
+      "expectedAnswer": "An expiry worker releases the held units when the reservation deadline passes."
+    },
+    {
+      "id": "q10",
+      "type": "CONCEPTUAL",
+      "query": "How can we make fewer trips to the model provider while turning text into dense representations?",
+      "relevantDocuments": [
+        "embedding"
+      ],
+      "expectedAnswer": "Send several chunks in each bounded embedding request and validate the resulting vectors."
+    },
+    {
+      "id": "q11",
+      "type": "CONCEPTUAL",
+      "query": "How do we avoid applying a payment twice when the provider resends the same notification?",
+      "relevantDocuments": [
+        "webhook"
+      ],
+      "expectedAnswer": "Deduplicate with a unique provider event ID and save the receipt and balance change in the same transaction."
+    },
+    {
+      "id": "q12",
+      "type": "CONCEPTUAL",
+      "query": "What should protect against duplicate writes when an API caller repeats a command after a lost reply, and when a provider resends a payment event?",
+      "relevantDocuments": [
+        "retry",
+        "webhook"
+      ],
+      "expectedAnswer": "For client retries, reuse the operation token and return the stored outcome. For payment notifications, enforce a unique event ID and record the receipt and balance change in one transaction."
+    },
+    {
+      "id": "q13",
+      "type": "OUT_OF_SCOPE",
+      "query": "Which crew members flew on Apollo 11, and on what date did they land on the Moon?",
+      "relevantDocuments": [],
+      "expectedAnswer": null
+    },
+    {
+      "id": "q14",
+      "type": "OUT_OF_SCOPE",
+      "query": "What Redis key prefix and TTL does the production rate limiter use?",
+      "relevantDocuments": [],
+      "expectedAnswer": null
+    },
+    {
+      "id": "q15",
+      "type": "OUT_OF_SCOPE",
+      "query": "What is the configured maximum HikariCP pool size in production?",
+      "relevantDocuments": [],
+      "expectedAnswer": null
+    },
+    {
+      "id": "q16",
+      "type": "OUT_OF_SCOPE",
+      "query": "Which broker product and exact retry interval does the outbox relay use?",
+      "relevantDocuments": [],
+      "expectedAnswer": null
+    }
+  ]
+}

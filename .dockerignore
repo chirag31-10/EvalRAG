@@ -1,0 +1,9 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+!src/test/
+!src/test/resources/
+!src/test/resources/eval/
+!src/test/resources/eval/golden_dataset.json

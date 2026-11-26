@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        ChangeSet 001-1: Enable pgvector extension.
+        runOnChange="false" is the default; this must run exactly once.
+        A precondition guards against re-running if the extension already exists
+        (safe for Neon, which may pre-install pgvector).
+    -->
+    <changeSet id="001-1-enable-pgvector" author="evalrag">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM pg_extension WHERE extname = 'vector';
+            </sqlCheck>
+        </preConditions>
+        <sql>CREATE EXTENSION IF NOT EXISTS vector;</sql>
+        <rollback>DROP EXTENSION IF EXISTS vector;</rollback>
+    </changeSet>
+
+    <!--
+        ChangeSet 001-2: Create the `documents` table.
+
+        Design notes:
+        - UUID primary key: avoids sequential ID guessing and is safe for
+          distributed generation without a central sequence.
+        - content_hash CHAR(64) UNIQUE: SHA-256 hex digest used as the
+          idempotency key for deduplication. The UNIQUE constraint enforces
+          the invariant at the database level, not just in application code.
+        - status TEXT: simple state machine (PENDING → PROCESSING → READY | FAILED).
+          An enum column would require an ALTER TYPE on each state addition;
+          TEXT with a CHECK constraint is more migration-friendly.
+    -->
+    <changeSet id="001-2-create-documents" author="evalrag">
+        <createTable tableName="documents">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_uri" type="TEXT"/>
+            <column name="content_hash" type="CHAR(64)">
+                <constraints nullable="false" unique="true"
+                             uniqueConstraintName="uq_documents_content_hash"/>
+            </column>
+            <column name="status" type="TEXT" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Fast lookup by content_hash (dedup check on ingest) -->
+        <createIndex tableName="documents" indexName="idx_documents_content_hash">
+            <column name="content_hash"/>
+        </createIndex>
+
+        <!-- Filter by status (e.g. "find all FAILED documents") -->
+        <createIndex tableName="documents" indexName="idx_documents_status">
+            <column name="status"/>
+        </createIndex>
+
+        <!-- CHECK constraint keeps status values controlled without an enum type -->
+        <sql>
+            ALTER TABLE documents
+                ADD CONSTRAINT chk_documents_status
+                    CHECK (status IN ('PENDING', 'PROCESSING', 'READY', 'FAILED'));
+        </sql>
+
+        <rollback>
+            <dropTable tableName="documents"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
